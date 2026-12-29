@@ -21,9 +21,14 @@ Each service has exactly two crates:
 
 ## Generation Command
 
+Run from the repository root:
+
 ```bash
-brrtrouter-gen --spec openapi/{suite}/{name}/openapi.yaml --output microservices/{suite}/{name}/gen
+tooling/.venv/bin/rerp gen suite {suite} --service {name}
 ```
+
+This wraps `brrtrouter-gen generate --spec ...` and writes `gen/` only. Setup and
+details: [`README.md`](../../README.md), "Generate a Service".
 
 ## Key Conventions
 

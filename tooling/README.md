@@ -31,8 +31,8 @@ tooling/.venv/bin/rerp <command> [args...]
 
 ### `gen suite <suite> --service <name>`
 
-Generate both the **gen** crate (request/response types, handlers, registry)
-and the **impl** crate (stub binary) from an OpenAPI spec.
+Regenerate the **gen** crate (request/response types, handlers, registry) from an
+OpenAPI spec. It does not touch `impl/`.
 
 ```bash
 rerp gen suite accounting --service general-ledger
@@ -43,27 +43,23 @@ rerp gen suite accounting --service general-ledger
 1. Discovers `openapi/accounting/general-ledger/openapi.yaml`.
 2. Runs `brrtrouter-gen generate` against that spec.
 3. Writes `microservices/accounting/general-ledger/gen/` (lib crate).
-4. Writes `microservices/accounting/general-ledger/impl/` (binary crate).
-5. Patches package names to RERP convention:
-   - gen crate: `rerp_accounting_general_ledger_gen`
-   - impl crate: `rerp_accounting_general_ledger`
+4. Names the gen crate by RERP convention: `rerp_accounting_general_ledger_gen`.
 
 Without `--service`, regenerates **all** services in the suite.
 
-**Key flags**
+**Flags**
 
 | Flag | Description |
 |------|-------------|
 | `--service <name>` | Generate only this service (default: all in suite) |
-| `--force` | Overwrite existing files |
-| `--dry-run` | Show what would change without writing |
-| `--only <parts>` | Limit regeneration (e.g. `handlers,types`) |
+
+Existing files in `gen/` are always overwritten. There is no dry run.
 
 ### `gen stubs <suite> <name> [--force] [--sync]`
 
-Generate only the **impl** stub (main.rs + controller stubs) from the existing
-gen crate and OpenAPI spec. Useful after the gen crate has been created and you
-want fresh impl scaffolding.
+Generate **impl** controller stubs (`impl/src/controllers/`) and
+`impl_registry.rs` from the existing gen crate and OpenAPI spec. Controllers
+marked `// BRRTRouter: user-owned` are never overwritten.
 
 ```bash
 rerp gen stubs accounting general-ledger --force

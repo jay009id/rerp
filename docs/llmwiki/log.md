@@ -1155,3 +1155,9 @@ ref-rewritten) the whole accounting suite — including
   as the non-superuser `crm_audience` role: A/B/unset visibility 1/0/0,
   cross-workspace insert and the status CHECK rejected, untagged outbox insert
   refused, 18 tables, 13 FKs, all 15 CHECKs and both composite pkeys present.
+
+## [2026-12-29] docs | one documented command to regenerate gen crates
+
+- `README.md` and `llmwiki/flows/code-generation-flow.md` showed `brrtrouter-gen --spec ...`, which the CLI rejects
+  (the `generate` subcommand is required). They now use `tooling/.venv/bin/rerp gen suite <suite> --service <service>`.
+- `tooling/README.md`: `gen suite` writes `gen/` only and has no `--force`, `--dry-run` or `--only`.

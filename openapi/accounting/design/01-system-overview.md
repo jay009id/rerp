@@ -37,7 +37,7 @@ graph TB
     B -->|Pass| C[cargo run --bin brrtrouter-gen lint]
     B -->|Fail| D[Fix Spec]
     D --> B
-    C --> E[cargo run --bin brrtrouter-gen generate]
+    C --> E[rerp gen suite]
     E --> F[gen/ crate<br/>Types + Routers]
     E --> G[impl/ crate<br/>Business Logic]
     

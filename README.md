@@ -483,16 +483,16 @@ microservices/
 # 1. Define OpenAPI spec
 vim openapi/accounting/general-ledger/openapi.yaml
 
-# 2. Generate service code
-cd microservices/accounting/general-ledger/gen
-brrtrouter-gen --spec ../../../openapi/accounting/general-ledger/openapi.yaml --output .
+# 2. Regenerate gen/ from the spec (see "Generate a Service" for the one-time setup)
+tooling/.venv/bin/rerp gen suite accounting --service general-ledger
 
 # 3. Implement business logic
-vim ../impl/src/controllers/accounts.rs
+vim microservices/accounting/general-ledger/impl/src/controllers/<operation_id>.rs
 
 # 4. Build and test
+cd microservices
 cargo build -p rerp_accounting_general_ledger
-cargo test
+cargo test -p rerp_accounting_general_ledger
 ```
 
 ### Auto-Generated BFF Specs
@@ -569,16 +569,62 @@ rerp bff generate-system
 
 ### Generate a Service
 
+`rerp gen suite` reads `openapi/<suite>/<service>/openapi.yaml` and rewrites
+`microservices/<suite>/<service>/gen/`. It does not touch `impl/`. It expects a
+[BRRTRouter](https://github.com/microscaler/BRRTRouter) checkout next to this
+repository (`../BRRTRouter`) and builds the generator from it.
+
 ```bash
-# Navigate to a service
-cd microservices/accounting/general-ledger/impl
+# One-time setup of the rerp CLI
+python3 -m venv tooling/.venv
+tooling/.venv/bin/pip install -e ./tooling
 
-# Generate code from OpenAPI spec (outputs to gen/)
-brrtrouter-gen --spec ../../../openapi/accounting/general-ledger/openapi.yaml --output ../gen
-
-# Build the service
-cargo build
+# From the repository root
+tooling/.venv/bin/rerp gen suite accounting --service general-ledger
 ```
+
+Always pass `--service`; without it every service in the suite is regenerated.
+
+#### Alternative: call `brrtrouter-gen` directly
+
+The same result without the `rerp` CLI, from the repository root:
+
+```bash
+brrtrouter-gen generate \
+  --spec openapi/accounting/general-ledger/openapi.yaml \
+  --output "$PWD/microservices/accounting/general-ledger/gen" \
+  --force \
+  --package-name rerp_accounting_general_ledger_gen
+```
+
+All of these are needed:
+
+| Part | Why |
+|------|-----|
+| `generate` | subcommand; `brrtrouter-gen --spec ...` is rejected |
+| `--output "$PWD/..."` | keep it absolute: `--output .` writes broken dependency paths into `gen/Cargo.toml` |
+| `--force` | overwrites the existing `gen/` files |
+| `--package-name` | `rerp_<suite>_<service>_gen`, with `_` for `-`; otherwise the crate is named after the spec title |
+
+If `brrtrouter-gen` is not installed, replace `brrtrouter-gen` in the command
+above with:
+
+```bash
+cargo run --manifest-path ../BRRTRouter/Cargo.toml --bin brrtrouter-gen --
+```
+
+Or install it once from the checkout:
+
+```bash
+cargo install --path ../BRRTRouter --bin brrtrouter-gen --locked --force
+```
+
+An installed binary does not follow the checkout: reinstall it after updating
+`../BRRTRouter`. `rerp` and `cargo run` always build from the checkout. See
+[Building `brrtrouter-gen`](https://github.com/microscaler/BRRTRouter/blob/main/docs/LOCAL_DEVELOPMENT.md#building-brrtrouter-gen)
+in the BRRTRouter repository.
+
+For impl controller stubs, see [tooling/README.md](tooling/README.md).
 
 ---
 
